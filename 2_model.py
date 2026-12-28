@@ -36,13 +36,15 @@ single=df.userName.fillna('').str.strip().str.split().str.len().le(1).values
 df['uid']=[hashlib.sha256((salt+str(u)).encode()).hexdigest()[:16] for u in df.userName]
 df=df.drop(columns='userName')
 df['clean_neg']=df.content.map(clean_keepneg)
+# ablation: identical to clean_neg except that the negation words are removed
+df['clean_noneg']=df.clean_neg.map(lambda s:' '.join(w for w in s.split() if w not in NEG))
 y=df.sentiment.values; groups=df.clean_neg.values
 R['n_dup_text']=int(df.clean_neg.duplicated().sum())
 R['dist']={k:int((y==k).sum()) for k in L}
 print(R,flush=True)
 outer=list(StratifiedGroupKFold(5,shuffle=True,random_state=SEED).split(df,y,groups))
 def vec(kind):
-    if kind=='orig': return TfidfVectorizer(max_features=5000,stop_words='english'),'cleaned_content'
+    if kind=='noneg': return TfidfVectorizer(max_features=5000),'clean_noneg'
     if kind=='neg':  return TfidfVectorizer(max_features=5000),'clean_neg'
     return TfidfVectorizer(max_features=20000,ngram_range=(1,2),min_df=2),'clean_neg'
 MODELS={
@@ -93,7 +95,7 @@ for th in (0.05,0.0):
 for m in ['NB','LR','SVM','RF']:
     for cw in (None,'balanced'): go(f'{m}|{cw}','neg',m,cw)
 # feature ablation
-for kind in ['orig','bi']:
+for kind in ['noneg','bi']:
     for cw in (None,'balanced'): go(f'SVM|{cw}|{kind}',kind,'SVM',cw)
 # tests
 def mc(a,b):
