@@ -11,8 +11,11 @@ Berkas data tidak disertakan. Letakkan di data/netflix_reviews.csv.
     python 1_prapemrosesan.py
     python 2_model.py      # sekitar 40 menit pada 2 core
     python 3_analisis.py
+    python 4_validasi_manual.py   # dapat dijalankan langsung dari prediksi.csv.gz
 
 prediksi.csv.gz memuat reviewId, label dari skor, dan prediksi tiap model.
 userName dan teks ulasan tidak disertakan.
 
 prediksi.csv.gz diturunkan dari himpunan data berlisensi CC BY-NC-SA 4.0 (Ashish Kumar, Kaggle) dan dibagikan dengan lisensi yang sama.
+
+label_manual.csv memuat label satu penilai manusia untuk 500 ulasan (reviewId dan label saja).
