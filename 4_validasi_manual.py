@@ -1,8 +1,8 @@
-import numpy as np, pandas as pd
+﻿import numpy as np, pandas as pd
 from sklearn.metrics import accuracy_score, cohen_kappa_score, f1_score
 
 L = ['negative', 'neutral', 'positive']
-m = pd.read_csv('label_manual_penilai1.csv').merge(pd.read_csv('prediksi.csv.gz'), on='reviewId', validate='one_to_one')
+m = pd.read_csv('label_manual_penilai1.csv').merge(pd.read_csv('prediksi.csv'), on='reviewId', validate='one_to_one')
 assert len(m) == 500
 for penilai in (1, 2):
     lab = pd.read_csv(f'label_manual_penilai{penilai}.csv').set_index('reviewId').label_manual
@@ -30,6 +30,6 @@ for label, f in zip(L, f1_score(h1, h2, labels=L, average=None)):
     print(f'  F1 {label:9s}{f:.3f}')
 
 # tabel silang label skor (baris) lawan TextBlob (kolom), seluruh data
-t = pd.read_csv('prediksi.csv.gz')
+t = pd.read_csv('prediksi.csv')
 print()
 print(pd.crosstab(t.label_skor, t['TextBlob_0.05'], margins=True).reindex(index=L + ['All'], columns=L + ['All']))
